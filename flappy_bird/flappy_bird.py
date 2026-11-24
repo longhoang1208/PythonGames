@@ -1,16 +1,18 @@
 import pygame
+import os
 
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 pygame.init()
 
 class Configurations:
     FRAME_WIDTH  = 400
     FRAME_HEIGHT = 600
 
-    bg_day_img = pygame.image.load("./assets/flappy_bird/background-day.png")
+    bg_day_img = pygame.image.load("assets/background-day.png")
     bg_day_img = pygame.transform.scale(bg_day_img, (FRAME_WIDTH, FRAME_HEIGHT))
 
     base_height = 100
-    base_img = pygame.image.load("./assets/flappy_bird/base.png")
+    base_img = pygame.image.load("assets/base.png")
     base_img = pygame.transform.scale(base_img, (FRAME_WIDTH, base_height))
 
 CFG = Configurations()
