@@ -264,8 +264,9 @@ def draw_grid(window):
 
 
 def main():
+    pygame.display.set_caption("Tetris")
     window = pygame.display.set_mode((CFG.frame_width, CFG.frame_height))
-    clock = pygame.time.Clock()
+    clock  = pygame.time.Clock()
 
     game = Tetris()
 

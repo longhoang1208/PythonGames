@@ -3,8 +3,8 @@ import pygame
 from random import randint
 from collections import deque
 
-
 pygame.init()
+
 
 CFG = {
     "BLACK": (  0,   0,   0),
@@ -201,6 +201,8 @@ def draw_board():
 
 
 def main():
+    pygame.display.set_caption("Snake Game")
+    
     snake = Snake([0, 0], "RIGHT")
     apple = Apple()
     score = 0

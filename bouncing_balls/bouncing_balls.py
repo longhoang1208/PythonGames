@@ -162,6 +162,7 @@ class Ball(CreateCircle):
 
 
 def main():
+    pygame.display.set_caption("Bouncing Balls")
     frame = pygame.display.set_mode(
         (CFG.FRAME_WIDTH, CFG.FRAME_HEIGHT)
     )
