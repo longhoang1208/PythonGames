@@ -45,10 +45,6 @@ CFG = Configurations()
 COL = Colors()
 
 
-def get_random_tube_height():
-    return random.choice(CFG.tube_heights)
-
-
 def flip_img(
         img: pygame.image,
         flip_x: bool=False,
@@ -66,13 +62,13 @@ def main():
     clock = pygame.time.Clock()
 
     tube1_x = 0
-    tube1_h = get_random_tube_height()
+    tube1_h = random.choice(CFG.tube_heights)
 
     tube2_x = 200
-    tube2_h = get_random_tube_height()
+    tube2_h = random.choice(CFG.tube_heights)
 
     tube3_x = 400
-    tube3_h = get_random_tube_height()
+    tube3_h = random.choice(CFG.tube_heights)
 
     running = True
     while running:
@@ -83,15 +79,15 @@ def main():
 
         if tube1_x < -CFG.tube_width:
             tube1_x = CFG.FRAME_WIDTH
-            tube1_h = get_random_tube_height()
+            tube1_h = random.choice(CFG.tube_heights)
 
         if tube2_x < -CFG.tube_width:
             tube2_x = CFG.FRAME_WIDTH
-            tube2_h = get_random_tube_height()
+            tube2_h = random.choice(CFG.tube_heights)
 
         if tube3_x < -CFG.tube_width:
             tube3_x = CFG.FRAME_WIDTH
-            tube3_h = get_random_tube_height()
+            tube3_h = random.choice(CFG.tube_heights)
 
         # Draw tubes
         pygame.draw.rect(
