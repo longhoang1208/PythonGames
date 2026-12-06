@@ -1,6 +1,7 @@
 import pygame
 import os
 import random
+import numpy as np
 
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -31,18 +32,51 @@ class Configurations:
     tube_width = 50
     tube_heights = [
         _ for _ in range(
-            int(FRAME_HEIGHT * 0.2),
-            int(FRAME_HEIGHT * 0.8), 5
+            int(FRAME_HEIGHT * 0.3),
+            int(FRAME_HEIGHT * 0.7), 5
         )
     ]
-    tube_gap = 100
+    tube_gap = 120
+
+    BIRD_POS = np.array([100, FRAME_HEIGHT//2], dtype=np.float64)
+    BIRD_VEL = np.array([0, 0], dtype=np.float64)
+    BIRD_R = 20
+
+    FLAP_VEL = -4.5
+
+    GRAVITY = 0.2
+
 
 class Colors:
     BLUE = (0, 0, 255)
     BLACK = (0, 0, 0)
+    RED = (255, 0, 0)
 
 CFG = Configurations()
 COL = Colors()
+
+
+class Bird:
+    def __init__(self):
+        self.pos = CFG.BIRD_POS
+        self.vel = CFG.BIRD_VEL
+
+    def get_pos(self):
+        if self.pos[1] + CFG.BIRD_R < CFG.FRAME_HEIGHT:
+            self.vel[1] += CFG.GRAVITY
+            self.pos += self.vel
+        else:
+            self.pos[1] = CFG.FRAME_HEIGHT - CFG.BIRD_R
+
+    def render(self, screen):
+        self.get_pos()
+        
+        pygame.draw.circle(
+            screen,
+            COL.RED,
+            self.pos,
+            CFG.BIRD_R
+        )
 
 
 def flip_img(
@@ -51,6 +85,41 @@ def flip_img(
         flip_y: bool=False
     ):
     return pygame.transform.flip(img, flip_x, flip_y)
+
+
+def draw_tube(screen, tube_x, tube_h):
+    pygame.draw.rect(
+        screen, COL.BLACK,
+        (tube_x, 0, CFG.tube_width, tube_h)
+    )
+
+    pygame.draw.rect(
+        screen, COL.BLACK,
+        (
+            tube_x,
+            tube_h + CFG.tube_gap,
+            CFG.tube_width,
+            CFG.FRAME_HEIGHT - tube_h - CFG.tube_gap
+        )
+    )
+
+    screen.blit(
+        pygame.transform.scale(
+            flip_img(CFG.tube_g_img, flip_y=True),
+            (CFG.tube_width, tube_h)
+        ), (tube_x, 0)
+    )
+
+    screen.blit(
+        pygame.transform.scale(
+            CFG.tube_g_img,
+            (
+                CFG.tube_width,
+                CFG.FRAME_HEIGHT - tube_h - CFG.tube_gap
+            )
+        ),
+        (tube_x, tube_h + CFG.tube_gap)
+    )
 
 
 def main():
@@ -64,11 +133,10 @@ def main():
     tube1_x = 0
     tube1_h = random.choice(CFG.tube_heights)
 
-    tube2_x = 200
+    tube2_x = 300
     tube2_h = random.choice(CFG.tube_heights)
 
-    tube3_x = 400
-    tube3_h = random.choice(CFG.tube_heights)
+    bird = Bird()
 
     running = True
     while running:
@@ -85,61 +153,26 @@ def main():
             tube2_x = CFG.FRAME_WIDTH
             tube2_h = random.choice(CFG.tube_heights)
 
-        if tube3_x < -CFG.tube_width:
-            tube3_x = CFG.FRAME_WIDTH
-            tube3_h = random.choice(CFG.tube_heights)
-
         # Draw tubes
-        pygame.draw.rect(
-            screen, COL.BLUE,
-            (tube1_x, 0, CFG.tube_width, tube1_h)
-        )
-        pygame.draw.rect(
-            screen, COL.BLUE,
-            (tube2_x, 0, CFG.tube_width, tube2_h)
-        )
-        pygame.draw.rect(
-            screen, COL.BLUE,
-            (tube3_x, 0, CFG.tube_width, tube3_h)
-        )
-
-        # Draw tubes INVERSE
-        pygame.draw.rect(
-            screen, COL.BLUE,
-            (
-                tube1_x,
-                tube1_h + CFG.tube_gap,
-                CFG.tube_width,
-                CFG.FRAME_HEIGHT - tube1_h - CFG.tube_gap
-            )
-        )
-        pygame.draw.rect(
-            screen, COL.BLUE,
-            (
-                tube2_x,
-                tube2_h + CFG.tube_gap,
-                CFG.tube_width,
-                CFG.FRAME_HEIGHT - tube2_h - CFG.tube_gap
-            )
-        )
-        pygame.draw.rect(
-            screen, COL.BLUE,
-            (
-                tube3_x,
-                tube3_h + CFG.tube_gap,
-                CFG.tube_width,
-                CFG.FRAME_HEIGHT - tube3_h - CFG.tube_gap
-            )
-        )
+        draw_tube(screen, tube1_x, tube1_h)
+        draw_tube(screen, tube2_x, tube2_h)
 
         # Move tubes
         tube1_x -= CFG.tube_vel
         tube2_x -= CFG.tube_vel
-        tube3_x -= CFG.tube_vel
+
+        bird.render(screen)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+
+            if event.type == pygame.KEYDOWN:
+                if (
+                    event.key == pygame.K_UP or
+                    event.key == pygame.K_SPACE
+                ):
+                    bird.vel = np.array([0, CFG.FLAP_VEL], dtype=np.float64)
 
         pygame.display.flip()
 
