@@ -39,22 +39,16 @@ class Configurations:
     TUBE_GAP = 120
     TUBE_SPACE = 300
 
-    BIRD_R = 20
-    BIRD_POS = np.array([100, FRAME_HEIGHT//2], dtype=np.float64)
-    BIRD_VEL = np.array([0, 0], dtype=np.float64)
-    
-    BIRD_IMG = pygame.image.load("./assets/yellowbird-upflap.png")
-    BIRD_IMG = pygame.transform.scale(
-        BIRD_IMG,
-        (2*BIRD_R + 5, 2*BIRD_R)
-    )
+    BIRD_W = 50
+    BIRD_H = 40
+    BIRD_POS = np.array([50, FRAME_HEIGHT//2 - BIRD_H], dtype=np.float64)
+    BIRD_VEL = np.array([0, -4], dtype=np.float64)
 
     FLAP_VEL = -4.5
 
     GRAVITY = 0.2
 
-    GAME_OVER = False
-    KEY_ENABLED = True
+    PAUSING = False
 
     SCORE = 0
     SCORE_FONT = pygame.font.SysFont("arial", 24)
@@ -71,49 +65,72 @@ CFG = Configurations()
 COL = Colors()
 
 
+BIRDS = {
+    "blue": {
+        "up": "./assets/bluebird-upflap.png",
+        "mid": "./assets/bluebird-midflap.png",
+        "down": "./assets/bluebird-downflap.png"
+    },
+    "red": {
+        "up": "./assets/redbird-upflap.png",
+        "mid": "./assets/redbird-midflap.png",
+        "down": "./assets/redbird-downflap.png"
+    },
+    "yellow": {
+        "up": "./assets/yellowbird-upflap.png",
+        "mid": "./assets/yellowbird-midflap.png",
+        "down": "./assets/yellowbird-downflap.png"
+    }
+}
+
+
 class Bird:
     def __init__(self):
         self.pos = CFG.BIRD_POS.copy()
         self.vel = CFG.BIRD_VEL.copy()
-
-    def restart(self):
-        self.pos = CFG.BIRD_POS.copy()
-        self.vel = CFG.BIRD_VEL.copy()
+        
+        self.selected = random.choice(list(BIRDS))
+        self.bird_img = BIRDS[self.selected]["mid"]
 
     def get_pos(self):
-        if (self.pos[1] + CFG.BIRD_R < CFG.FRAME_HEIGHT):
+        if self.pos[1] < CFG.FRAME_HEIGHT:
             self.vel[1] += CFG.GRAVITY
             self.pos += self.vel
 
-        if self.pos[1] - CFG.BIRD_R <= 0:
-            self.pos[1] = CFG.BIRD_R
-            self.vel[1] = 2
+        if self.pos[1] <= 0:
+            self.pos[1] = 0
+            self.vel[1] = 0
             CFG.TUBE_VEL = 0
-            CFG.KEY_ENABLED = False
+            CFG.PAUSING = True
 
-        elif self.pos[1] + CFG.BIRD_R >= CFG.FRAME_HEIGHT:
-            self.pos[1] = CFG.FRAME_HEIGHT - CFG.BIRD_R
+        elif self.pos[1] + CFG.BIRD_H >= CFG.FRAME_HEIGHT:
+            self.pos[1] = CFG.FRAME_HEIGHT - CFG.BIRD_H
             CFG.TUBE_VEL = 0
-            CFG.KEY_ENABLED = False
-            CFG.GAME_OVER = True
+            CFG.PAUSING = True
 
-
+    def render_bird_img(self, img_path: str):
+        img = pygame.image.load(img_path)
+        img = pygame.transform.scale(
+            img,
+            (CFG.BIRD_W, CFG.BIRD_H)
+        )
+        return img
+        
     def render(self, screen):
         self.get_pos()
-        
-        pygame.draw.circle(
-            screen,
-            COL.RED,
-            self.pos,
-            CFG.BIRD_R
-        )
 
-        screen.blit(
-            CFG.BIRD_IMG,
-            (
-                self.pos[0] - CFG.BIRD_R - 5,
-                self.pos[1] - CFG.BIRD_R
-            )
+        if self.vel[1] > 0:
+            self.bird_img = BIRDS[self.selected]["up"]
+        elif self.vel[1] == 0:
+            self.bird_img = BIRDS[self.selected]["mid"]
+        else:
+            self.bird_img = BIRDS[self.selected]["down"]
+
+        self.bird_img = self.render_bird_img(self.bird_img)
+
+        self.img = screen.blit(
+            self.bird_img,
+            (self.pos[0], self.pos[1])
         )
 
 
@@ -126,39 +143,21 @@ def flip_img(
 
 
 def draw_tube(screen, tube_x, tube_h):
-    pygame.draw.rect(
-        screen, COL.BLUE,
-        (tube_x, 0, CFG.TUBE_W, tube_h)
-    )
-
-    pygame.draw.rect(
-        screen, COL.BLUE,
-        (
-            tube_x,
-            tube_h + CFG.TUBE_GAP,
-            CFG.TUBE_W,
-            CFG.FRAME_HEIGHT - tube_h - CFG.TUBE_GAP
+    return (
+        pygame.draw.rect(
+            screen, COL.BLUE,
+            (tube_x, 0, CFG.TUBE_W, tube_h)
+        ),
+        pygame.draw.rect(
+            screen, COL.BLUE,
+            (
+                tube_x,
+                tube_h + CFG.TUBE_GAP,
+                CFG.TUBE_W,
+                CFG.FRAME_HEIGHT - tube_h - CFG.TUBE_GAP
+            )
         )
     )
-
-    # ========== FILL IMAGE ==========
-    # screen.blit(
-    #     pygame.transform.scale(
-    #         flip_img(CFG.TUBE_G_IMG, flip_y=True),
-    #         (CFG.TUBE_W, tube_h)
-    #     ), (tube_x, 0)
-    # )
-
-    # screen.blit(
-    #     pygame.transform.scale(
-    #         CFG.TUBE_G_IMG,
-    #         (
-    #             CFG.TUBE_W,
-    #             CFG.FRAME_HEIGHT - tube_h - CFG.TUBE_GAP
-    #         )
-    #     ),
-    #     (tube_x, tube_h + CFG.TUBE_GAP)
-    # )
 
 
 def main():
@@ -198,8 +197,8 @@ def main():
             tube2_pass = False
 
         # Draw tubes
-        draw_tube(screen, tube1_x, tube1_h)
-        draw_tube(screen, tube2_x, tube2_h)
+        tube1, tube1_inv = draw_tube(screen, tube1_x, tube1_h)
+        tube2, tube2_inv = draw_tube(screen, tube2_x, tube2_h)
 
         # Move tubes
         tube1_x -= CFG.TUBE_VEL
@@ -207,16 +206,22 @@ def main():
 
         bird.render(screen)
 
+        # Check collision
+        for tube in [tube1, tube1_inv, tube2, tube2_inv]:
+            if bird.img.colliderect(tube):
+                CFG.PAUSING = True
+                CFG.TUBE_VEL = 0
+
         # Update Score
         if (
-            bird.pos[0] - CFG.BIRD_R > tube1_x + CFG.TUBE_W and
+            bird.pos[0] - CFG.BIRD_H > tube1_x + CFG.TUBE_W and
             not tube1_pass
         ):
             CFG.SCORE += 1
             tube1_pass = True
         
         if (
-            bird.pos[0] - CFG.BIRD_R > tube2_x + CFG.TUBE_W and
+            bird.pos[0] - CFG.BIRD_H > tube2_x + CFG.TUBE_W and
             not tube2_pass
         ):
             CFG.SCORE += 1
@@ -236,7 +241,7 @@ def main():
                 if (
                     event.key == pygame.K_UP or
                     event.key == pygame.K_SPACE
-                ) and CFG.KEY_ENABLED:
+                ) and not CFG.PAUSING:
                     bird.vel = np.array(
                         [0, CFG.FLAP_VEL],
                         dtype=np.float64
@@ -245,10 +250,10 @@ def main():
                 if (
                     event.key == pygame.K_UP or
                     event.key == pygame.K_SPACE
-                ) and CFG.GAME_OVER:
-                    bird.restart()
-                    CFG.GAME_OVER = False
-                    CFG.KEY_ENABLED = True
+                ) and CFG.PAUSING:
+                    bird.__init__()
+                    CFG.PAUSING = False
+                    CFG.PAUSING = False
                     CFG.TUBE_VEL = 3
 
                     tube1_x = CFG.FRAME_WIDTH
