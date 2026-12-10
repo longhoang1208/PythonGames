@@ -151,17 +151,32 @@ def flip_img(
 
 
 def draw_tube(screen, tube_x, tube_h):
-    tube_rect = screen.blit(
-        flip_img(CFG.TUBE_IMG, flip_y=True),
-        (tube_x, tube_h - CFG.MAX_TUBE_H)
+    top_tube_img = flip_img(CFG.TUBE_IMG, flip_y=True)
+    top_tube_y = tube_h - CFG.MAX_TUBE_H
+    tube_rect = pygame.Rect(
+        tube_x,
+        top_tube_y,
+        CFG.TUBE_W,
+        CFG.MAX_TUBE_H
+    )
+    screen.blit(
+        top_tube_img,
+        (tube_x, top_tube_y)
     )
     tube_mask = pygame.mask.from_surface(
-        flip_img(CFG.TUBE_IMG, flip_y=True)
+        top_tube_img
     )
 
-    tube_inv_rect = screen.blit(
+    lower_tube_y = tube_h + CFG.TUBE_GAP
+    tube_inv_rect = pygame.Rect(
+        tube_x,
+        lower_tube_y,
+        CFG.TUBE_W,
+        CFG.MAX_TUBE_H
+    )
+    screen.blit(
         CFG.TUBE_IMG,
-        (tube_x, tube_h + CFG.TUBE_GAP)
+        (tube_x, lower_tube_y)
     )
     tube_inv_mask = pygame.mask.from_surface(CFG.TUBE_IMG)
     
@@ -236,14 +251,14 @@ def main():
 
         # Update Score
         if (
-            bird.pos[0] - CFG.BIRD_W > tube1_x + CFG.TUBE_W and
+            bird.pos[0] > tube1_x + CFG.TUBE_W and
             not tube1_pass
         ):
             CFG.SCORE += 1
             tube1_pass = True
         
         if (
-            bird.pos[0] - CFG.BIRD_W > tube2_x + CFG.TUBE_W and
+            bird.pos[0] > tube2_x + CFG.TUBE_W and
             not tube2_pass
         ):
             CFG.SCORE += 1
