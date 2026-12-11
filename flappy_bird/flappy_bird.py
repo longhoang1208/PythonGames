@@ -62,6 +62,17 @@ class Configurations:
         self.SCORE_POS = (30, 30)
 
         self.GAME_OVER = False
+        self.GAME_OVER_TXT_Y = 0
+        self.GAME_OVER_TXT_VEL = 0
+        self.GAME_OVER_TXT_W = 400
+        self.GAME_OVER_TXT_H = 100
+        self.GAME_OVER_IMG = pygame.transform.scale(
+            pygame.image.load("./assets/gameover.png"),
+            (
+                self.GAME_OVER_TXT_W,
+                self.GAME_OVER_TXT_H
+            )
+        )
 
 
 class Colors:
@@ -191,6 +202,25 @@ def masks_collide(mask_1, rect_1, mask_2, rect_2):
     return mask_1.overlap(mask_2, offset)
 
 
+def game_over(screen):
+    target_y = int(CFG.FRAME_HEIGHT/2) - int(CFG.GAME_OVER_TXT_H/2)
+    if (CFG.GAME_OVER_TXT_Y < target_y):
+        CFG.GAME_OVER_TXT_VEL += CFG.GRAVITY
+        CFG.GAME_OVER_TXT_Y += CFG.GAME_OVER_TXT_VEL
+
+    else:
+        CFG.GAME_OVER_TXT_VEL = 0
+        CFG.GAME_OVER_TXT_Y = target_y
+
+    screen.blit(
+        CFG.GAME_OVER_IMG,
+        (
+            int(CFG.FRAME_WIDTH/2) - int(CFG.GAME_OVER_TXT_W/2),
+            CFG.GAME_OVER_TXT_Y
+        )
+    )
+
+
 def main():
     pygame.display.set_caption("Flappy Bird")
     screen = pygame.display.set_mode((
@@ -244,10 +274,12 @@ def main():
                 tube_rect
             ):
                 CFG.PAUSING = True
-                CFG.TUBE_VEL = 0
 
         if CFG.PAUSING:
             CFG.TUBE_VEL = 0
+
+        if CFG.GAME_OVER:
+            game_over(screen)
 
         # Update Score
         if (
