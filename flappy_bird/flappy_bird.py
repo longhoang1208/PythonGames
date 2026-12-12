@@ -204,7 +204,7 @@ def masks_collide(mask_1, rect_1, mask_2, rect_2):
 
 def game_over(screen):
     target_y = int(CFG.FRAME_HEIGHT/2) - int(CFG.GAME_OVER_TXT_H/2)
-    if (CFG.GAME_OVER_TXT_Y < target_y):
+    if CFG.GAME_OVER_TXT_Y < target_y:
         CFG.GAME_OVER_TXT_VEL += CFG.GRAVITY
         CFG.GAME_OVER_TXT_Y += CFG.GAME_OVER_TXT_VEL
 
@@ -332,6 +332,7 @@ def main():
                     CFG.GAME_OVER = False
 
                     CFG.TUBE_VEL = 3
+                    CFG.GAME_OVER_TXT_Y = 0
 
                     tube1_x = CFG.FRAME_WIDTH
                     tube1_h = random.choice(CFG.TUBE_HEIGHTS)
