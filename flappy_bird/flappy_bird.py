@@ -57,10 +57,6 @@ class Configurations:
         self.GRAVITY = 0.2
         self.PAUSING = False
 
-        self.SCORE = 0
-        self.SCORE_FONT = pygame.font.SysFont("arial", 24)
-        self.SCORE_POS = (30, 30)
-
         self.GAME_OVER = False
         self.GAME_OVER_TXT_Y = 0
         self.GAME_OVER_TXT_VEL = 0
@@ -73,6 +69,35 @@ class Configurations:
                 self.GAME_OVER_TXT_H
             )
         )
+
+        self.NUM_W = 20
+        self.NUM_H = 30
+        self.NUM_IMGES = [
+            pygame.transform.scale(
+                pygame.image.load(
+                    f"./assets/numbers/{digit}.png"
+                ), (self.NUM_W, self.NUM_H)
+            )
+            for digit in range(10)
+        ]
+        
+        self.SCORE = 0
+        self.SCORE_FONT = pygame.font.SysFont("arial", 24)
+        self.SCORE_POS = (30, 30)
+        self.SCORE_Y = 30
+        self.SCORE_X = 30
+
+
+def show_score(screen, score: int):
+    x = CFG.SCORE_X
+
+    for digit_char in str(score):
+        digit = int(digit_char)
+        screen.blit(
+            CFG.NUM_IMGES[digit],
+            (x, CFG.SCORE_Y)
+        )
+        x += CFG.NUM_W + 2
 
 
 class Colors:
@@ -127,7 +152,6 @@ class Bird:
         elif self.pos[1] + CFG.BIRD_H >= CFG.FRAME_HEIGHT - CFG.BASE_HEIGHT:
             self.pos[1] = CFG.FRAME_HEIGHT - CFG.BIRD_H - CFG.BASE_HEIGHT
             CFG.PAUSING = True
-            CFG.GAME_OVER = True
 
     def render_bird_img(self, img_path: str):
         return pygame.transform.scale(
@@ -211,6 +235,7 @@ def game_over(screen):
     else:
         CFG.GAME_OVER_TXT_VEL = 0
         CFG.GAME_OVER_TXT_Y = target_y
+        CFG.GAME_OVER = True
 
     screen.blit(
         CFG.GAME_OVER_IMG,
@@ -277,8 +302,6 @@ def main():
 
         if CFG.PAUSING:
             CFG.TUBE_VEL = 0
-
-        if CFG.GAME_OVER:
             game_over(screen)
 
         # Update Score
@@ -296,11 +319,7 @@ def main():
             CFG.SCORE += 1
             tube2_pass = True
 
-        score_txt = CFG.SCORE_FONT.render(
-            f"Score: {CFG.SCORE}",
-            True, COL.WHITE
-        )
-        screen.blit(score_txt, CFG.SCORE_POS)
+        show_score(screen, CFG.SCORE)
 
         screen.blit(
             CFG.BASE_IMG,
