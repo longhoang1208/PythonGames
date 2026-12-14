@@ -137,7 +137,7 @@ class Bird:
         self.selected = random.choice(list(BIRDS))
         self.bird_img = BIRDS[self.selected]["mid"]
 
-    def get_pos(self):
+    def get_pos(self, screen):
         if self.pos[1] < CFG.FRAME_HEIGHT - CFG.BASE_HEIGHT:
             self.vel[1] += CFG.GRAVITY
             self.pos += self.vel
@@ -152,6 +152,7 @@ class Bird:
         elif self.pos[1] + CFG.BIRD_H >= CFG.FRAME_HEIGHT - CFG.BASE_HEIGHT:
             self.pos[1] = CFG.FRAME_HEIGHT - CFG.BIRD_H - CFG.BASE_HEIGHT
             CFG.PAUSING = True
+            game_over(screen)
 
     def render_bird_img(self, img_path: str):
         return pygame.transform.scale(
@@ -160,7 +161,7 @@ class Bird:
         )
     
     def render(self, screen):
-        self.get_pos()
+        self.get_pos(screen)
 
         if self.vel[1] > 0:
             self.bird_img = BIRDS[self.selected]["up"]
@@ -302,7 +303,6 @@ def main():
 
         if CFG.PAUSING:
             CFG.TUBE_VEL = 0
-            game_over(screen)
 
         # Update Score
         if (
@@ -330,38 +330,50 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
 
-            if event.type == pygame.KEYDOWN:
-                if (
+            mouse_event = (
+                event.type == pygame.MOUSEBUTTONDOWN and
+                event.button == 1
+            )
+
+            key_event = (
+                event.type == pygame.KEYDOWN and
+                (
                     event.key == pygame.K_UP or
                     event.key == pygame.K_SPACE
-                ) and not CFG.PAUSING:
-                    bird.vel = np.array(
-                        [0, CFG.FLAP_VEL],
-                        dtype=np.float64
-                    )
+                )
+            )
 
-                # PLAY AGAIN
-                if (
-                    event.key == pygame.K_UP or
-                    event.key == pygame.K_SPACE
-                ) and CFG.GAME_OVER:
-                    bird.__init__()
+            if (
+                (key_event or mouse_event) and
+                not CFG.PAUSING
+            ):
+                bird.vel = np.array(
+                    [0, CFG.FLAP_VEL],
+                    dtype=np.float64
+                )
 
-                    CFG.PAUSING = False
-                    CFG.GAME_OVER = False
+            # PLAY AGAIN
+            if (
+                (key_event or mouse_event) and
+                CFG.GAME_OVER
+            ):
+                bird.__init__()
 
-                    CFG.TUBE_VEL = 3
-                    CFG.GAME_OVER_TXT_Y = 0
+                CFG.PAUSING = False
+                CFG.GAME_OVER = False
 
-                    tube1_x = CFG.FRAME_WIDTH
-                    tube1_h = random.choice(CFG.TUBE_HEIGHTS)
-                    tube1_pass = False
+                CFG.TUBE_VEL = 3
+                CFG.GAME_OVER_TXT_Y = 0
 
-                    tube2_x = tube1_x + CFG.TUBE_SPACE
-                    tube2_h = random.choice(CFG.TUBE_HEIGHTS)
-                    tube2_pass = False
+                tube1_x = CFG.FRAME_WIDTH
+                tube1_h = random.choice(CFG.TUBE_HEIGHTS)
+                tube1_pass = False
 
-                    CFG.SCORE = 0
+                tube2_x = tube1_x + CFG.TUBE_SPACE
+                tube2_h = random.choice(CFG.TUBE_HEIGHTS)
+                tube2_pass = False
+
+                CFG.SCORE = 0
 
         pygame.display.flip()
 
