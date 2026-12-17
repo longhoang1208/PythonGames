@@ -82,8 +82,6 @@ class Configurations:
         ]
         
         self.SCORE = 0
-        self.SCORE_FONT = pygame.font.SysFont("arial", 24)
-        self.SCORE_POS = (30, 30)
         self.SCORE_Y = 30
         self.SCORE_X = 30
 
