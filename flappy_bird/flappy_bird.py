@@ -52,6 +52,7 @@ class Configurations:
             dtype=np.float64
         )
         self.BIRD_VEL = np.array([0, -4], dtype=np.float64)
+        self.BOUNCE_VEL = np.array([0, -4], dtype=np.float64)
 
         self.FLAP_VEL = -4.5
         self.GRAVITY = 0.2
@@ -131,11 +132,12 @@ class Bird:
     def __init__(self):
         self.pos = CFG.BIRD_POS.copy()
         self.vel = CFG.BIRD_VEL.copy()
+        self.bounce_vel = CFG.BOUNCE_VEL.copy()
         
         self.selected = random.choice(list(BIRDS))
         self.bird_img = BIRDS[self.selected]["mid"]
 
-    def get_pos(self, screen):
+    def get_pos(self):
         if self.pos[1] < CFG.FRAME_HEIGHT - CFG.BASE_HEIGHT:
             self.vel[1] += CFG.GRAVITY
             self.pos += self.vel
@@ -150,7 +152,8 @@ class Bird:
         elif self.pos[1] + CFG.BIRD_H >= CFG.FRAME_HEIGHT - CFG.BASE_HEIGHT:
             self.pos[1] = CFG.FRAME_HEIGHT - CFG.BIRD_H - CFG.BASE_HEIGHT
             CFG.PAUSING = True
-            game_over(screen)
+            CFG.GAME_OVER = True
+            
 
     def render_bird_img(self, img_path: str):
         return pygame.transform.scale(
@@ -159,7 +162,7 @@ class Bird:
         )
     
     def render(self, screen):
-        self.get_pos(screen)
+        self.get_pos()
 
         if self.vel[1] > 0:
             self.bird_img = BIRDS[self.selected]["up"]
@@ -234,7 +237,6 @@ def game_over(screen):
     else:
         CFG.GAME_OVER_TXT_VEL = 0
         CFG.GAME_OVER_TXT_Y = target_y
-        CFG.GAME_OVER = True
 
     screen.blit(
         CFG.GAME_OVER_IMG,
@@ -297,10 +299,12 @@ def main():
                 tube_mask,
                 tube_rect
             ):
+                bird.vel = bird.bounce_vel
                 CFG.PAUSING = True
 
         if CFG.PAUSING:
             CFG.TUBE_VEL = 0
+            game_over(screen)
 
         # Update Score
         if (
